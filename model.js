@@ -33,3 +33,19 @@ export function registerBusiness(s,name,type,color){
  s.business={name,type,color};note(s,'Business profile saved: '+name);return s.business;
 }
 export function migrate(s){if(s?.version!==2)return fresh();return {...s,business:s.business??null};}
+
+// Preserve existing v2 saves; reject malformed or unknown versions instead of resetting them.
+export function readSave(raw){
+ const s=JSON.parse(raw);const fail=()=>{throw Error('Invalid or unsupported game save. Original progress has not been changed.');};
+ const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+ if(!s||s.version!==2||!int(s.cash)||!int(s.expense)||!int(s.sales)||!int(s.sold)||!int(s.stage,0,5)||typeof s.open!=='boolean')fail();
+ if(s.lot!==null&&!LOTS.some(l=>l.id===s.lot))fail();if(s.design!==null&&!DESIGNS.some(d=>d.id===s.design))fail();
+ if((s.design&&!s.lot)||(s.stage&&!s.design)||(s.open&&s.stage!==5))fail();
+ if(!s.player||!Number.isFinite(s.player.x)||!Number.isFinite(s.player.z)||Math.abs(s.player.x)>26||s.player.z< -16||s.player.z>25)fail();
+ if(!s.inventory||!Object.keys(MATERIALS).every(k=>int(s.inventory[k]))||!s.stock||!Object.keys(GOODS).every(k=>int(s.stock[k]))||!s.prices||!Object.keys(GOODS).every(k=>int(s.prices[k],1,500)))fail();
+ if(!Array.isArray(s.equipment)||!s.equipment.every(k=>Object.hasOwn(EQUIPMENT,k))||new Set(s.equipment).size!==s.equipment.length||!Array.isArray(s.log)||!s.log.every(x=>typeof x==='string'))fail();
+ if(s.job!==null&&(!s.design||s.stage>=5||!int(s.job?.start)||!int(s.job?.end)||s.job.end<=s.job.start))fail();
+ if(s.color!==null&&!/^#[0-9a-f]{6}$/i.test(s.color))fail();
+ if(s.business!=null){if(!s.lot||typeof s.business.name!=='string'||s.business.name.length<2||s.business.name.length>32||!BUSINESS_TYPES.includes(s.business.type)||!BRAND_COLORS.includes(s.business.color))fail();}
+ return migrate(s);
+}
