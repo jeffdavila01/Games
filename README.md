@@ -1,0 +1,12 @@
+# Life Empire V0.4B — Mobile, business rename and optional Three.js rendering
+
+Stop the previous server. Extract this release into the existing Games-build folder after backing up its files. No obsolete source files need deletion. Run `npm install` to try installing the optional Three.js dependency, `npm test`, then `npm run dev`. Open http://localhost:5175 in the same browser to keep existing saves. If dependency installation fails, the standard renderer is still available: `npm run dev` does not require dependencies. The top-left renderer badge identifies THREE.JS / PBR, WEBGL / STANDARD, or SOFTWARE / LOW. The Three.js adapter uses the existing procedural world meshes, generated material maps and physically based lighting; no detailed external GLB models are bundled. Three.js runtime/WebGL could not be tested here (npm registry DNS and WebGL unavailable). This is not a photorealistic overhaul.
+
+## Rename
+Store > Business identity > edit name > Save / Rename business (or Enter). Valid names are 2–32 characters starting with a letter or number; common punctuation is supported. Live sales update individual stats without replacing the form. Unsaved edits survive tab re-rendering until saved or New game. The installed sign and awning reflect the saved profile. The save key, land, construction, equipment, inventory and economy are unchanged. Save is per browser/origin, not synced across devices. New game clears existing local progress.
+
+## Mobile
+Touch arrow buttons move the character, E interacts. Drag rotates, pinch zooms, camera buttons provide alternatives. Menu uses a scrollable bottom sheet in portrait and side panel in short landscape. To access the development server on a phone connected to the same trusted Wi-Fi: in PowerShell run `$env:HOST='0.0.0.0'; npm run dev`, use `ipconfig` to find the PC's IPv4 address, then browse to `http://<PC-IP>:5175` on the phone. Allow Windows Firewall access on private networks only if prompted. Stop the server and remove `HOST` when done. Do not expose this development server publicly.
+
+## Verification
+9 model tests, JS syntax checks, browser emulation of portrait (390x844) and landscape (844x390), rename during automatic sales, Enter-to-rename, simulated storage, touch movement. Browser navigation is restricted in this environment, so the UI test used inlined actual game files and simulated storage with software rendering. Physical phone testing, real browser persistence, pinch gesture on a device and Three.js rendering still require local verification.

@@ -1,0 +1,13 @@
+{
+  "name": "life-empire",
+  "version": "0.4.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "optionalDependencies": {
+    "three": "0.180.0"
+  }
+}
