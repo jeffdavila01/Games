@@ -17,7 +17,7 @@ export function start(s,now=Date.now()){const d=DESIGNS.find(d=>d.id===s.design)
 export function tick(s,now=Date.now()){if(s.job&&now>=s.job.end){s.job=null;s.stage++;note(s,PHASES[s.stage-1]+' completed');return true}return false}
 export function equip(s,k){if(s.stage!==5||!EQUIPMENT[k]||s.equipment.includes(k))throw Error('Equipment unavailable.');spend(s,EQUIPMENT[k].cost);s.equipment.push(k);note(s,'Installed '+EQUIPMENT[k].name)}
 export function stock(s,k,n){if(s.stage!==5||!GOODS[k]||!Number.isSafeInteger(n)||n<1||n>1000)throw Error('Invalid stock purchase.');spend(s,GOODS[k].cost*n);s.stock[k]+=n;note(s,'Purchased '+n+' '+GOODS[k].name)}
-export function price(s,k,n){if(!GOODS[k]||!Number.isSafeInteger(n)||n<1||n>500)throw Error('Price must be 1–500.');s.prices[k]=n}
+export function price(s,k,n){if(!GOODS[k]||!Number.isSafeInteger(n)||n<1||n>500)throw Error('Price must be 1–500.');s.prices[k]=n;note(s,GOODS[k].name+' price updated to '+money(n))}
 export function toggle(s){if(s.open){s.open=false;return}if(s.stage!==5||!['shelf','counter'].every(k=>s.equipment.includes(k))||!Object.values(s.stock).some(Boolean))throw Error('Install shelves and counter and buy stock first.');s.open=true;note(s,'Store opened')}
 export function sell(s,k){if(!s.open||!GOODS[k]||!s.stock[k]||(k==='drinks'&&!s.equipment.includes('fridge')))return false;s.stock[k]--;s.cash+=s.prices[k];s.sales+=s.prices[k];s.sold++;note(s,'Sold '+GOODS[k].name+' for '+money(s.prices[k]));return true}
 export function repaint(s,c){if(s.stage!==5||!/^#[0-9a-f]{6}$/i.test(c))throw Error('Finish construction first.');spend(s,900);s.color=c;note(s,'Exterior repainted')}
@@ -48,4 +48,12 @@ export function readSave(raw){
  if(s.color!==null&&!/^#[0-9a-f]{6}$/i.test(s.color))fail();
  if(s.business!=null){if(!s.lot||typeof s.business.name!=='string'||s.business.name.length<2||s.business.name.length>32||!BUSINESS_TYPES.includes(s.business.type)||!BRAND_COLORS.includes(s.business.color))fail();}
  return migrate(s);
+}
+
+// More visits per minute; demand reacts to selling price. Inventory and cash change only on actual sales.
+export const CUSTOMER_INTERVAL=2000;
+export function customerVisit(s,random=Math.random){
+ if(!s.open)return 0;let count=0;const visits=1+Math.floor(random()*3);
+ for(let i=0;i<visits;i++){const available=Object.keys(GOODS).filter(k=>s.stock[k]>0&&(k!=='drinks'||s.equipment.includes('fridge')));if(!available.length)break;const k=available[Math.floor(random()*available.length)];const demand=Math.max(.15,Math.min(.95,1.15-.3*s.prices[k]/GOODS[k].price));if(random()<demand&&sell(s,k))count++;}
+ return count;
 }
